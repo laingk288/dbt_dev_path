@@ -1,9 +1,24 @@
+version: 2
+
 sources: 
   - name: jaffle_shop
+    description: a clone of a Postgres database
+    database: raw
+    schema: jaffle_shop
     tables:
       - name: customers
-        database: raw
-        schema: jaffle_shop
-        tables: 
-          - name: customers
-          - name: orders
+        description: raw customer data
+        columns: 
+          - name: id
+            description: the primary key
+            data_tests: 
+              - not_null
+              - unique
+      - name: orders
+        config: 
+          freshness: 
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+
+          loaded_at_field: _etl_loaded_at
+        
